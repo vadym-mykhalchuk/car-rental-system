@@ -66,7 +66,12 @@ internal static class ProtectedDocumentStorage
             return false;
         }
 
-        if (Uri.TryCreate(storedPath.Trim(), UriKind.Absolute, out _))
+        // On Linux/macOS UriKind.Absolute treats leading-slash POSIX paths like
+        // "/protected/documents/..." as file:// URIs, so reject explicit schemes instead.
+        var trimmedPath = storedPath.Trim();
+        if (trimmedPath.StartsWith("file:", StringComparison.OrdinalIgnoreCase) ||
+            (Uri.TryCreate(trimmedPath, UriKind.Absolute, out var parsedUri) &&
+             !string.Equals(parsedUri.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase)))
         {
             return false;
         }

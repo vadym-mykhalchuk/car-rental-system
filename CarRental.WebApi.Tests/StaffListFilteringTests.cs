@@ -276,7 +276,7 @@ public sealed class StaffListFilteringTests
                 dailyRate: 2600m,
                 id: 23));
 
-        dbContext.Vehicles.Single(item => item.Id == 23).IsBookable = false;
+        dbContext.Vehicles.Local.Single(item => item.Id == 23).IsBookable = false;
         dbContext.SaveChanges();
     }
 

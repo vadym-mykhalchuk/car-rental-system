@@ -312,7 +312,8 @@ public sealed class PostgresMigrationIntegrationTests
         var fuelTypeCode = dbContext.FuelTypes.Local.First().Code;
         var automaticTransmissionCode = dbContext.TransmissionTypes.Local.First().Code;
 
-        dbContext.Employees.Add(CreateEmployee("integration_manager", now, UserRole.Manager));
+        var employee = CreateEmployee("integration_manager", now, UserRole.Manager);
+        dbContext.Employees.Add(employee);
         dbContext.Clients.Add(CreateClient("Constraint Client", "PP100000", "DL100000", "+10000000001"));
         var vehicle = CreateVehicle(dbContext,
             "Skoda",
@@ -331,6 +332,7 @@ public sealed class PostgresMigrationIntegrationTests
         dbContext.Damages.Add(new Damage
         {
             VehicleId = vehicle.Id,
+            ReportedByEmployeeId = employee.Id,
             Description = "Invalid charge consistency",
             DateReported = now,
             RepairCost = 150m,
@@ -356,7 +358,8 @@ public sealed class PostgresMigrationIntegrationTests
         var fuelTypeCode = dbContext.FuelTypes.Local.First().Code;
         var manualTransmissionCode = dbContext.TransmissionTypes.Local.Last().Code;
 
-        dbContext.Employees.Add(CreateEmployee("integration_index_user", now, UserRole.Manager));
+        var employee = CreateEmployee("integration_index_user", now, UserRole.Manager);
+        dbContext.Employees.Add(employee);
         dbContext.Clients.Add(CreateClient("Index Client", "PP200000", "DL200000", "+10000000002"));
         var vehicle = CreateVehicle(dbContext,
             "Renault",
@@ -376,6 +379,7 @@ public sealed class PostgresMigrationIntegrationTests
         dbContext.Damages.Add(new Damage
         {
             VehicleId = vehicle.Id,
+            ReportedByEmployeeId = employee.Id,
             Description = "Damage one",
             DateReported = now,
             RepairCost = 90m,
@@ -386,6 +390,7 @@ public sealed class PostgresMigrationIntegrationTests
         dbContext.Damages.Add(new Damage
         {
             VehicleId = vehicle.Id,
+            ReportedByEmployeeId = employee.Id,
             Description = "Damage two",
             DateReported = now.AddMinutes(1),
             RepairCost = 120m,
