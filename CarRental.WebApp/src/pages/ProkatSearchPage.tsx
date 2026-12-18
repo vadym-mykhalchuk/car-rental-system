@@ -79,33 +79,33 @@ function resolveMoneyParam(value: string | null, fallback: string): string {
 const filterSectionTabs = [
   {
     id: 'period',
-    label: 'РџРµСЂС–РѕРґ',
+    label: 'Період',
     panelId: 'client-period-section',
-    heading: 'РџРµСЂС–РѕРґ РѕСЂРµРЅРґРё',
-    kicker: 'РљСЂРѕРє 1',
+    heading: 'Період оренди',
+    kicker: 'Крок 1',
   },
   {
     id: 'filters',
-    label: 'Р¤С–Р»СЊС‚СЂРё',
+    label: 'Фільтри',
     panelId: 'client-filters-section',
-    heading: 'РџРѕС€СѓРє С– С„С–Р»СЊС‚СЂРё',
-    kicker: 'РљСЂРѕРє 2',
+    heading: 'Пошук і фільтри',
+    kicker: 'Крок 2',
   },
   {
     id: 'classes',
-    label: 'РљР»Р°СЃ Р°РІС‚Рѕ',
+    label: 'Клас авто',
     panelId: 'client-classes-section',
-    heading: 'РљР»Р°СЃ Р°РІС‚Рѕ',
-    kicker: 'РљСЂРѕРє 3',
+    heading: 'Клас авто',
+    kicker: 'Крок 3',
   },
 ] as const;
 
 type FilterSection = (typeof filterSectionTabs)[number]['id'];
 
 const sortOptionLabels: Record<SortOption, string> = {
-  popular: 'РЎРїРѕС‡Р°С‚РєСѓ РґРѕСЃС‚СѓРїРЅС–',
-  priceAsc: 'Р”РµС€РµРІС€С– СЃРїРѕС‡Р°С‚РєСѓ',
-  priceDesc: 'Р”РѕСЂРѕР¶С‡С– СЃРїРѕС‡Р°С‚РєСѓ',
+  popular: 'Спочатку доступні',
+  priceAsc: 'Дешевші спочатку',
+  priceDesc: 'Дорожчі спочатку',
 };
 
 export function ProkatSearchPage() {
@@ -138,8 +138,8 @@ export function ProkatSearchPage() {
   const defaultStartDate = useMemo(() => toDateInputValue(new Date()), []);
   const defaultEndDate = useMemo(() => toDateInputValue(new Date(Date.now() + 24 * 3_600_000)), []);
 
-  // РЈ URL Р¶РёРІРµ РІРµСЃСЊ СЃС‚Р°РЅ РєР°С‚Р°Р»РѕРіСѓ: РїРµСЂС–РѕРґ, СЃРѕСЂС‚СѓРІР°РЅРЅСЏ, С„С–Р»СЊС‚СЂРё Р№ РІРёР±СЂР°РЅРёР№ РµРєР·РµРјРїР»СЏСЂ.
-  // Р¦Рµ РґРѕР·РІРѕР»СЏС” РѕРЅРѕРІР»СЋРІР°С‚Рё СЃС‚РѕСЂС–РЅРєСѓ Р±РµР· РІС‚СЂР°С‚Рё РєРѕРЅС‚РµРєСЃС‚Сѓ С– РґС–Р»РёС‚РёСЃСЏ РіРѕС‚РѕРІРёРј РїРѕС€СѓРєРѕРј.
+  // У URL живе весь стан каталогу: період, сортування, фільтри й вибраний екземпляр.
+  // Це дозволяє оновлювати сторінку без втрати контексту і ділитися готовим пошуком.
   const startDate = resolveDateParam(searchParams.get('start'), defaultStartDate);
   const endDate = resolveDateParam(searchParams.get('end'), defaultEndDate);
   const pickupTime = parseEnumParam(searchParams.get('pickup'), timeOptions, '10:00');
@@ -155,8 +155,8 @@ export function ProkatSearchPage() {
 
   const currentMoment = new Date();
   const todayDateValue = toDateInputValue(currentMoment);
-  // Р’РµСЃСЊ derived state СЃС‚РѕСЂС–РЅРєРё СЃРїРёСЂР°С”С‚СЊСЃСЏ РЅР° РѕРґРёРЅ РѕР±СЂР°РЅРёР№ С‡Р°СЃРѕРІРёР№ РїСЂРѕРјС–Р¶РѕРє:
-  // РІС–Рґ РЅСЊРѕРіРѕ Р·Р°Р»РµР¶Р°С‚СЊ РґРѕСЃС‚СѓРїРЅС– РіРѕРґРёРЅРё, РїРѕРїРµСЂРµРґР¶РµРЅРЅСЏ С– С„Р°РєС‚РёС‡РЅР° РґРѕСЃС‚СѓРїРЅС–СЃС‚СЊ Р°РІС‚Рѕ.
+  // Весь derived state сторінки спирається на один обраний часовий проміжок:
+  // від нього залежать доступні години, попередження і фактична доступність авто.
   const requestStart = useMemo(() => parseDateTime(startDate, pickupTime), [pickupTime, startDate]);
   const requestEnd = useMemo(() => parseDateTime(endDate, returnTime), [endDate, returnTime]);
   const pickupTimeOptions = getAvailableTimeOptionsForDate(startDate, currentMoment);
@@ -176,21 +176,21 @@ export function ProkatSearchPage() {
 
   const requestWindowValid = requestEnd > requestStart;
   const periodError = !requestWindowValid
-    ? 'Р”Р°С‚Р° С‚Р° С‡Р°СЃ РїРѕРІРµСЂРЅРµРЅРЅСЏ РјР°СЋС‚СЊ Р±СѓС‚Рё РїС–Р·РЅС–С€РёРјРё Р·Р° РїРѕС‡Р°С‚РѕРє РѕСЂРµРЅРґРё.'
+    ? 'Дата та час повернення мають бути пізнішими за початок оренди.'
     : pickupTimeOptions.length === 0
-      ? 'РќР° РѕР±СЂР°РЅСѓ РґР°С‚Сѓ РІР¶Рµ РЅРµРјР°С” РґРѕСЃС‚СѓРїРЅРѕРіРѕ С‡Р°СЃСѓ РїРѕС‡Р°С‚РєСѓ. РћР±РµСЂС–С‚СЊ С–РЅС€Сѓ РґР°С‚Сѓ.'
+      ? 'На обрану дату вже немає доступного часу початку. Оберіть іншу дату.'
       : returnTimeOptions.length === 0
-        ? 'РќР° РѕР±СЂР°РЅСѓ РґР°С‚Сѓ РІР¶Рµ РЅРµРјР°С” РґРѕСЃС‚СѓРїРЅРѕРіРѕ С‡Р°СЃСѓ РїРѕРІРµСЂРЅРµРЅРЅСЏ. РћР±РµСЂС–С‚СЊ С–РЅС€Сѓ РґР°С‚Сѓ.'
+        ? 'На обрану дату вже немає доступного часу повернення. Оберіть іншу дату.'
         : requestStartInPast
-          ? 'РџРѕС‡Р°С‚РѕРє РѕСЂРµРЅРґРё РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІ РјРёРЅСѓР»РѕРјСѓ.'
+          ? 'Початок оренди не може бути в минулому.'
           : null;
   const startDateError = pickupTimeOptions.length === 0 || requestStartInPast
     ? periodError
     : null;
   const endDateError = endDate < startDate
-    ? 'Р”Р°С‚Р° РїРѕРІРµСЂРЅРµРЅРЅСЏ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё СЂР°РЅС–С€Рµ РґР°С‚Рё РїРѕРґР°С‡С–.'
+    ? 'Дата повернення не може бути раніше дати подачі.'
     : endDate < todayDateValue
-      ? 'Р”Р°С‚Р° РїРѕРІРµСЂРЅРµРЅРЅСЏ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІ РјРёРЅСѓР»РѕРјСѓ.'
+      ? 'Дата повернення не може бути в минулому.'
       : startDateError
         ? null
         : periodError;
@@ -204,8 +204,8 @@ export function ProkatSearchPage() {
   const loadCatalog = useCallback(async (softRefresh = false): Promise<void> => {
     const requestId = ++requestIdRef.current;
 
-    // requestIdRef РІС–РґСЃС–РєР°С” Р·Р°СЃС‚Р°СЂС–Р»С– РІС–РґРїРѕРІС–РґС–, СЏРєС‰Рѕ РєРѕСЂРёСЃС‚СѓРІР°С‡ С€РІРёРґРєРѕ Р·РјС–РЅСЋС”
-    // РїР°СЂР°РјРµС‚СЂРё РїРѕС€СѓРєСѓ С– РїРѕРїРµСЂРµРґРЅС–Р№ Р·Р°РїРёС‚ Р·Р°РІРµСЂС€СѓС”С‚СЊСЃСЏ РїС–Р·РЅС–С€Рµ Р·Р° РЅРѕРІРёР№.
+    // requestIdRef відсікає застарілі відповіді, якщо користувач швидко змінює
+    // параметри пошуку і попередній запит завершується пізніше за новий.
     try {
       if (!softRefresh) {
         setLoading(true);
@@ -275,8 +275,8 @@ export function ProkatSearchPage() {
     setCardCvv(formatCardCvvInput(value));
   };
 
-  // РљР°СЂС‚Р° РґРѕСЃС‚СѓРїРЅРѕСЃС‚С– С– РєР°СЂС‚РєРё РєР°С‚Р°Р»РѕРіСѓ Р±СѓРґСѓСЋС‚СЊСЃСЏ РѕРєСЂРµРјРѕ, С‰РѕР± UI РјС–Рі РѕРґРЅРѕС‡Р°СЃРЅРѕ
-  // РїРѕРєР°Р·Р°С‚Рё РіСЂСѓРїСѓ РјРѕРґРµР»РµР№ С– С‚РѕС‡РЅСѓ РїСЂРёС‡РёРЅСѓ, С‡РѕРјСѓ РєРѕРЅРєСЂРµС‚РЅРёР№ РµРєР·РµРјРїР»СЏСЂ РЅРµРґРѕСЃС‚СѓРїРЅРёР№.
+  // Карта доступності і картки каталогу будуються окремо, щоб UI міг одночасно
+  // показати групу моделей і точну причину, чому конкретний екземпляр недоступний.
   const availabilityByVehicleId = useMemo(
     () => buildAvailabilityMap(vehicles, availabilitySlots, requestStart, requestEnd),
     [availabilitySlots, requestEnd, requestStart, vehicles],
@@ -407,17 +407,17 @@ export function ProkatSearchPage() {
   const summaryChips = useMemo<ActiveFilterChipItem[]>(() => ([
     {
       key: 'period',
-      label: `РџРµСЂС–РѕРґ: ${periodLabel}`,
+      label: `Період: ${periodLabel}`,
       tone: 'accent',
     },
     {
       key: 'duration',
-      label: `РўСЂРёРІР°Р»С–СЃС‚СЊ: ${durationLabel}`,
+      label: `Тривалість: ${durationLabel}`,
       tone: 'accent',
     },
     {
       key: 'models',
-      label: `РњРѕРґРµР»С–: ${filteredCards.length}`,
+      label: `Моделі: ${filteredCards.length}`,
     },
   ]), [durationLabel, filteredCards.length, periodLabel]);
   const activeFilterChips = useMemo(() => {
@@ -426,7 +426,7 @@ export function ProkatSearchPage() {
     if (search.trim()) {
       items.push({
         key: 'search',
-        label: `РџРѕС€СѓРє: ${search.trim()}`,
+        label: `Пошук: ${search.trim()}`,
         onRemove: () => {
           beginInteraction();
           updateSearchState({ q: null, page: 1 });
@@ -437,7 +437,7 @@ export function ProkatSearchPage() {
     if (showAvailableOnly) {
       items.push({
         key: 'availability',
-        label: 'Р›РёС€Рµ РґРѕСЃС‚СѓРїРЅС–',
+        label: 'Лише доступні',
         onRemove: () => {
           beginInteraction();
           updateSearchState({ available: false, page: 1 });
@@ -448,7 +448,7 @@ export function ProkatSearchPage() {
     if (sort !== 'popular') {
       items.push({
         key: 'sort',
-        label: `РЎРѕСЂС‚СѓРІР°РЅРЅСЏ: ${sortOptionLabels[sort]}`,
+        label: `Сортування: ${sortOptionLabels[sort]}`,
         onRemove: () => {
           beginInteraction();
           updateSearchState({ sort: 'popular', page: 1 });
@@ -459,7 +459,7 @@ export function ProkatSearchPage() {
     if (minPrice !== DEFAULT_MIN_PRICE || maxPrice !== DEFAULT_MAX_PRICE) {
       items.push({
         key: 'price',
-        label: `Р¦С–РЅР°: ${minPrice} - ${maxPrice} РіСЂРЅ`,
+        label: `Ціна: ${minPrice} - ${maxPrice} грн`,
         onRemove: () => {
           beginInteraction();
           updateSearchState({ min: DEFAULT_MIN_PRICE, max: DEFAULT_MAX_PRICE, page: 1 });
@@ -719,44 +719,44 @@ export function ProkatSearchPage() {
 
   const getCheckoutValidationMessage = (): string | null => {
     if (!myClient) {
-      return 'РљР»С–С”РЅС‚СЃСЊРєРёР№ РїСЂРѕС„С–Р»СЊ РЅРµ Р·РЅР°Р№РґРµРЅРѕ.';
+      return 'Клієнтський профіль не знайдено.';
     }
 
     if (!selectedVehicle) {
-      return 'РћР±РµСЂС–С‚СЊ РІР°СЂС–Р°РЅС‚ Р°РІС‚Рѕ РїРµСЂРµРґ РѕС„РѕСЂРјР»РµРЅРЅСЏРј.';
+      return 'Оберіть варіант авто перед оформленням.';
     }
 
     if (!requestWindowValid) {
-      return 'Р”Р°С‚Р° С‚Р° С‡Р°СЃ РїРѕРІРµСЂРЅРµРЅРЅСЏ РјР°СЋС‚СЊ Р±СѓС‚Рё РїС–Р·РЅС–С€РёРјРё Р·Р° РїРѕС‡Р°С‚РѕРє РѕСЂРµРЅРґРё.';
+      return 'Дата та час повернення мають бути пізнішими за початок оренди.';
     }
 
     if (selectedVehicleAvailability?.state !== 'available') {
-      return selectedVehicleAvailability?.note ?? 'РћР±СЂР°РЅРµ Р°РІС‚Рѕ РЅРµРґРѕСЃС‚СѓРїРЅРµ РЅР° С†РµР№ РїРµСЂС–РѕРґ.';
+      return selectedVehicleAvailability?.note ?? 'Обране авто недоступне на цей період.';
     }
 
     if (!cardholderName.trim()) {
-      return "Р’РєР°Р¶С–С‚СЊ С–Рј'СЏ РІР»Р°СЃРЅРёРєР° РєР°СЂС‚РєРё.";
+      return "Вкажіть ім'я власника картки.";
     }
 
     const cardDigits = digitsOnly(cardNumber);
     if (cardDigits.length !== CARD_NUMBER_MAX_DIGITS) {
-      return 'РќРµРєРѕСЂРµРєС‚РЅРёР№ РЅРѕРјРµСЂ РєР°СЂС‚РєРё.';
+      return 'Некоректний номер картки.';
     }
 
     const expiryDate = parseCardExpiry(cardExpiry);
     if (!expiryDate) {
-      return 'Р’РєР°Р¶С–С‚СЊ С‚РµСЂРјС–РЅ РґС–С— РєР°СЂС‚РєРё Сѓ С„РѕСЂРјР°С‚С– MM/YY.';
+      return 'Вкажіть термін дії картки у форматі MM/YY.';
     }
 
     const today = new Date();
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     if (expiryDate < todayStart) {
-      return 'РўРµСЂРјС–РЅ РґС–С— РєР°СЂС‚РєРё РјРёРЅСѓРІ.';
+      return 'Термін дії картки минув.';
     }
 
     const cvvDigits = digitsOnly(cardCvv);
     if (cvvDigits.length < 3 || cvvDigits.length > 4) {
-      return 'CVV РјР°С” РјС–СЃС‚РёС‚Рё 3 Р°Р±Рѕ 4 С†РёС„СЂРё.';
+      return 'CVV має містити 3 або 4 цифри.';
     }
 
     return null;
@@ -764,56 +764,56 @@ export function ProkatSearchPage() {
 
   const getCheckoutValidationMessageEnhanced = (): string | null => {
     if (!myClient) {
-      return 'РљР»С–С”РЅС‚СЃСЊРєРёР№ РїСЂРѕС„С–Р»СЊ РЅРµ Р·РЅР°Р№РґРµРЅРѕ.';
+      return 'Клієнтський профіль не знайдено.';
     }
 
     if (!myClient.isComplete) {
-      return 'Р—Р°РІРµСЂС€С–С‚СЊ РїСЂРѕС„С–Р»СЊ РєР»С–С”РЅС‚Р° РїРµСЂРµРґ РѕС„РѕСЂРјР»РµРЅРЅСЏРј РѕСЂРµРЅРґРё.';
+      return 'Завершіть профіль клієнта перед оформленням оренди.';
     }
 
     if (!selectedVehicle) {
-      return 'РћР±РµСЂС–С‚СЊ РІР°СЂС–Р°РЅС‚ Р°РІС‚Рѕ РїРµСЂРµРґ РѕС„РѕСЂРјР»РµРЅРЅСЏРј.';
+      return 'Оберіть варіант авто перед оформленням.';
     }
 
     if (!requestWindowValid) {
-      return 'Р”Р°С‚Р° С‚Р° С‡Р°СЃ РїРѕРІРµСЂРЅРµРЅРЅСЏ РјР°СЋС‚СЊ Р±СѓС‚Рё РїС–Р·РЅС–С€РёРјРё Р·Р° РїРѕС‡Р°С‚РѕРє РѕСЂРµРЅРґРё.';
+      return 'Дата та час повернення мають бути пізнішими за початок оренди.';
     }
 
     if (requestStart < new Date()) {
-      return 'РџРѕС‡Р°С‚РѕРє РѕСЂРµРЅРґРё РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІ РјРёРЅСѓР»РѕРјСѓ.';
+      return 'Початок оренди не може бути в минулому.';
     }
 
     if (!pickupLocation.trim() || !returnLocation.trim()) {
-      return 'РћР±РµСЂС–С‚СЊ Р»РѕРєР°С†С–С— РѕС‚СЂРёРјР°РЅРЅСЏ С‚Р° РїРѕРІРµСЂРЅРµРЅРЅСЏ.';
+      return 'Оберіть локації отримання та повернення.';
     }
 
     if (selectedVehicleAvailability?.state !== 'available') {
-      return selectedVehicleAvailability?.note ?? 'РћР±СЂР°РЅРµ Р°РІС‚Рѕ РЅРµРґРѕСЃС‚СѓРїРЅРµ РЅР° С†РµР№ РїРµСЂС–РѕРґ.';
+      return selectedVehicleAvailability?.note ?? 'Обране авто недоступне на цей період.';
     }
 
     if (!cardholderName.trim()) {
-      return "Р’РєР°Р¶С–С‚СЊ С–Рј'СЏ РІР»Р°СЃРЅРёРєР° РєР°СЂС‚РєРё.";
+      return "Вкажіть ім'я власника картки.";
     }
 
     const cardDigits = digitsOnly(cardNumber);
     if (cardDigits.length !== CARD_NUMBER_MAX_DIGITS) {
-      return 'РќРµРєРѕСЂРµРєС‚РЅРёР№ РЅРѕРјРµСЂ РєР°СЂС‚РєРё.';
+      return 'Некоректний номер картки.';
     }
 
     const expiryDate = parseCardExpiry(cardExpiry);
     if (!expiryDate) {
-      return 'Р’РєР°Р¶С–С‚СЊ С‚РµСЂРјС–РЅ РґС–С— РєР°СЂС‚РєРё Сѓ С„РѕСЂРјР°С‚С– MM/YY.';
+      return 'Вкажіть термін дії картки у форматі MM/YY.';
     }
 
     const today = new Date();
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     if (expiryDate < todayStart) {
-      return 'РўРµСЂРјС–РЅ РґС–С— РєР°СЂС‚РєРё РјРёРЅСѓРІ.';
+      return 'Термін дії картки минув.';
     }
 
     const cvvDigits = digitsOnly(cardCvv);
     if (cvvDigits.length < 3 || cvvDigits.length > 4) {
-      return 'CVV РјР°С” РјС–СЃС‚РёС‚Рё 3 Р°Р±Рѕ 4 С†РёС„СЂРё.';
+      return 'CVV має містити 3 або 4 цифри.';
     }
 
     const legacyValidationMessage = getCheckoutValidationMessage();
@@ -896,9 +896,9 @@ export function ProkatSearchPage() {
       <div className="page-grid prokat-page">
         <section className="prokat-hero">
           <div className="prokat-hero-copy">
-            <span className="topbar-kicker">РџРѕС€СѓРє Р°РІС‚Рѕ</span>
-            <h2>Р—Р°РІР°РЅС‚Р°Р¶СѓС”РјРѕ РєР°С‚Р°Р»РѕРі РѕСЂРµРЅРґРё</h2>
-            <p>Р“РѕС‚СѓС”РјРѕ РїРµСЂС–РѕРґ, РґРѕСЃС‚СѓРїРЅС–СЃС‚СЊ, РєР°СЂС‚РєРё Р°РІС‚Рѕ С‚Р° С„С–РЅР°Р»СЊРЅРёР№ Р±Р»РѕРє РѕС„РѕСЂРјР»РµРЅРЅСЏ.</p>
+            <span className="topbar-kicker">Пошук авто</span>
+            <h2>Завантажуємо каталог оренди</h2>
+            <p>Готуємо період, доступність, картки авто та фінальний блок оформлення.</p>
           </div>
         </section>
 
@@ -916,8 +916,8 @@ export function ProkatSearchPage() {
           <aside className="prokat-summary-panel">
             <section className="status-panel prokat-review-card">
               <div className="prokat-review-heading">
-                <span>РљСЂРѕРє 4</span>
-                <strong>РџС–РґРіРѕС‚РѕРІРєР° РѕС„РѕСЂРјР»РµРЅРЅСЏ</strong>
+                <span>Крок 4</span>
+                <strong>Підготовка оформлення</strong>
               </div>
               <div className="prokat-review-content">
                 <TableSkeleton rows={5} compact />
@@ -932,7 +932,7 @@ export function ProkatSearchPage() {
   return (
     <div className="page-grid prokat-page">
       {error ? (
-        <FeedbackBanner tone="error" title="РќРµ РІРґР°Р»РѕСЃСЏ РѕРЅРѕРІРёС‚Рё РєР°С‚Р°Р»РѕРі" onDismiss={() => setError(null)}>
+        <FeedbackBanner tone="error" title="Не вдалося оновити каталог" onDismiss={() => setError(null)}>
           {error}
         </FeedbackBanner>
       ) : null}
@@ -942,32 +942,32 @@ export function ProkatSearchPage() {
         aria-expanded={isMobileFiltersOpen}
         onClick={() => setIsMobileFiltersOpen((current) => !current)}
       >
-        {isMobileFiltersOpen ? 'Р—Р°РєСЂРёС‚Рё С„С–Р»СЊС‚СЂРё' : 'Р¤С–Р»СЊС‚СЂРё С‚Р° РїРµСЂС–РѕРґ'}
+        {isMobileFiltersOpen ? 'Закрити фільтри' : 'Фільтри та період'}
       </button>
       <button
         type="button"
-        aria-label="Р—Р°РєСЂРёС‚Рё РїР°РЅРµР»СЊ С„С–Р»СЊС‚СЂС–РІ"
+        aria-label="Закрити панель фільтрів"
         className={`prokat-mobile-filter-overlay${isMobileFiltersOpen ? ' open' : ''}`}
         onClick={() => setIsMobileFiltersOpen(false)}
       />
 
       <div className="prokat-layout">
         <aside className={`prokat-filters${isMobileFiltersOpen ? ' is-mobile-open' : ''}`}>
-          <section className="prokat-filter-workbench" aria-label="РџРµСЂС–РѕРґ РѕСЂРµРЅРґРё С‚Р° С„С–Р»СЊС‚СЂРё">
+          <section className="prokat-filter-workbench" aria-label="Період оренди та фільтри">
             <div className="prokat-mobile-filter-header">
               <div>
-                <strong>Р¤С–Р»СЊС‚СЂРё С‚Р° РїРµСЂС–РѕРґ</strong>
-                <span>РЈСЃС– Р·РјС–РЅРё Р·Р°СЃС‚РѕСЃРѕРІСѓСЋС‚СЊСЃСЏ РѕРґСЂР°Р·Сѓ РґРѕ РєР°С‚Р°Р»РѕРіСѓ.</span>
+                <strong>Фільтри та період</strong>
+                <span>Усі зміни застосовуються одразу до каталогу.</span>
               </div>
               <button
                 type="button"
                 className="btn ghost"
                 onClick={() => setIsMobileFiltersOpen(false)}
               >
-                Р—Р°РєСЂРёС‚Рё
+                Закрити
               </button>
             </div>
-            <div className="prokat-filter-tabs" role="tablist" aria-label="Р РѕР·РґС–Р»Рё С„С–Р»СЊС‚СЂС–РІ">
+            <div className="prokat-filter-tabs" role="tablist" aria-label="Розділи фільтрів">
               {filterSectionTabs.map((tab, index) => (
                 <button
                   key={tab.id}
@@ -1002,7 +1002,7 @@ export function ProkatSearchPage() {
               </div>
               <div className="prokat-filter-panel-body">
                 <label>
-                  РџРѕС‡Р°С‚РѕРє
+                  Початок
                   <div className="inline-form prokat-inline-datetime">
                     <input
                       type="date"
@@ -1023,7 +1023,7 @@ export function ProkatSearchPage() {
                       }}
                     >
                       {pickupTimeOptions.length === 0 ? (
-                        <option value="">РќРµРјР°С” РґРѕСЃС‚СѓРїРЅРѕРіРѕ С‡Р°СЃСѓ</option>
+                        <option value="">Немає доступного часу</option>
                       ) : pickupTimeOptions.map((time) => (
                         <option key={time} value={time}>{time}</option>
                       ))}
@@ -1033,7 +1033,7 @@ export function ProkatSearchPage() {
                 </label>
 
                 <label>
-                  РџРѕРІРµСЂРЅРµРЅРЅСЏ
+                  Повернення
                   <div className="inline-form prokat-inline-datetime">
                     <input
                       type="date"
@@ -1054,7 +1054,7 @@ export function ProkatSearchPage() {
                       }}
                     >
                       {returnTimeOptions.length === 0 ? (
-                        <option value="">РќРµРјР°С” РґРѕСЃС‚СѓРїРЅРѕРіРѕ С‡Р°СЃСѓ</option>
+                        <option value="">Немає доступного часу</option>
                       ) : returnTimeOptions.map((time) => (
                         <option key={time} value={time}>{time}</option>
                       ))}
@@ -1064,7 +1064,7 @@ export function ProkatSearchPage() {
                 </label>
 
                 <label>
-                  Р›РѕРєР°С†С–СЏ РѕС‚СЂРёРјР°РЅРЅСЏ
+                  Локація отримання
                   <select
                     value={pickupLocation}
                     onChange={(event) => {
@@ -1079,7 +1079,7 @@ export function ProkatSearchPage() {
                 </label>
 
                 <label>
-                  Р›РѕРєР°С†С–СЏ РїРѕРІРµСЂРЅРµРЅРЅСЏ
+                  Локація повернення
                   <select
                     value={returnLocation}
                     onChange={(event) => {
@@ -1114,19 +1114,19 @@ export function ProkatSearchPage() {
               </div>
               <div className="prokat-filter-panel-body">
                 <label>
-                  РџРѕС€СѓРє Р°РІС‚Рѕ
+                  Пошук авто
                   <input
                     value={search}
                     onChange={(event) => {
                       beginInteraction();
                       updateSearchState({ q: event.target.value || null, page: 1 });
                     }}
-                    placeholder="РњР°СЂРєР°, РјРѕРґРµР»СЊ Р°Р±Рѕ РЅРѕРјРµСЂ"
+                    placeholder="Марка, модель або номер"
                   />
                 </label>
 
                 <label>
-                  РЎРѕСЂС‚СѓРІР°РЅРЅСЏ
+                  Сортування
                   <select
                     value={sort}
                     onChange={(event) => {
@@ -1134,9 +1134,9 @@ export function ProkatSearchPage() {
                       updateSearchState({ sort: event.target.value as SortOption, page: 1 });
                     }}
                   >
-                    <option value="popular">РЎРїРѕС‡Р°С‚РєСѓ РґРѕСЃС‚СѓРїРЅС–</option>
-                    <option value="priceAsc">Р”РµС€РµРІС€С– СЃРїРѕС‡Р°С‚РєСѓ</option>
-                    <option value="priceDesc">Р”РѕСЂРѕР¶С‡С– СЃРїРѕС‡Р°С‚РєСѓ</option>
+                    <option value="popular">Спочатку доступні</option>
+                    <option value="priceAsc">Дешевші спочатку</option>
+                    <option value="priceDesc">Дорожчі спочатку</option>
                   </select>
                 </label>
 
@@ -1149,15 +1149,15 @@ export function ProkatSearchPage() {
                       updateSearchState({ available: event.target.checked, page: 1 });
                     }}
                   />
-                  <span>Р›РёС€Рµ РґРѕСЃС‚СѓРїРЅС– РЅР° С†РµР№ РїРµСЂС–РѕРґ</span>
-                  <small>{availableFilteredCount} РјРѕРґРµР»РµР№ РјРѕР¶РЅР° РѕС„РѕСЂРјРёС‚Рё Р·Р°СЂР°Р·</small>
+                  <span>Лише доступні на цей період</span>
+                  <small>{availableFilteredCount} моделей можна оформити зараз</small>
                 </label>
 
                 <div className="prokat-price-card">
                   <div className="prokat-price-card-head">
                     <div>
-                      <strong>Р”С–Р°РїР°Р·РѕРЅ С†С–РЅРё</strong>
-                      <span>РљР°С‚Р°Р»РѕРі РѕРЅРѕРІР»СЋС”С‚СЊСЃСЏ РІС–Рґ {minPrice} РіСЂРЅ РґРѕ {maxPrice} РіСЂРЅ Р·Р° РґРѕР±Сѓ.</span>
+                      <strong>Діапазон ціни</strong>
+                      <span>Каталог оновлюється від {minPrice} грн до {maxPrice} грн за добу.</span>
                     </div>
                     {minPrice !== DEFAULT_MIN_PRICE || maxPrice !== DEFAULT_MAX_PRICE ? (
                       <button
@@ -1168,14 +1168,14 @@ export function ProkatSearchPage() {
                           updateSearchState({ min: DEFAULT_MIN_PRICE, max: DEFAULT_MAX_PRICE, page: 1 });
                         }}
                       >
-                        РћС‡РёСЃС‚РёС‚Рё С†С–РЅСѓ
+                        Очистити ціну
                       </button>
                     ) : null}
                   </div>
 
                   <div className="inline-form prokat-inline-price">
                     <label>
-                      Р’С–Рґ, РіСЂРЅ
+                      Від, грн
                       <input
                         type="number"
                         min="1000"
@@ -1190,7 +1190,7 @@ export function ProkatSearchPage() {
                     </label>
 
                     <label>
-                      Р”Рѕ, РіСЂРЅ
+                      До, грн
                       <input
                         type="number"
                         min="1000"
@@ -1207,7 +1207,7 @@ export function ProkatSearchPage() {
                 </div>
 
                 <button type="button" className="btn ghost prokat-search-btn" onClick={resetFilters}>
-                  РЎРєРёРЅСѓС‚Рё С„С–Р»СЊС‚СЂРё
+                  Скинути фільтри
                 </button>
               </div>
             </section>
@@ -1221,7 +1221,7 @@ export function ProkatSearchPage() {
             >
               <div className="prokat-filter-heading">
                 <span>{filterSectionTabs[2].kicker}</span>
-                <strong>{selectedClasses.length > 0 ? `${selectedClasses.length} РѕР±СЂР°РЅРѕ` : 'РЈСЃС– РєР»Р°СЃРё'}</strong>
+                <strong>{selectedClasses.length > 0 ? `${selectedClasses.length} обрано` : 'Усі класи'}</strong>
               </div>
               <div className="prokat-filter-panel-body prokat-class-list">
                 {classes.map((className) => (
@@ -1236,7 +1236,7 @@ export function ProkatSearchPage() {
                     />
                     <span>{className}</span>
                     <small>
-                      {classStats.get(className)?.available ?? 0} Р· {classStats.get(className)?.total ?? 0} РґРѕСЃС‚СѓРїРЅС–
+                      {classStats.get(className)?.available ?? 0} з {classStats.get(className)?.total ?? 0} доступні
                     </small>
                   </label>
                 ))}
@@ -1248,22 +1248,22 @@ export function ProkatSearchPage() {
         <section className="prokat-main">
           <section className="prokat-hero">
             <div className="prokat-hero-copy">
-              <span className="topbar-kicker">РџРѕС€СѓРє Р°РІС‚Рѕ</span>
-              <h2>РџС–РґР±С–СЂ Р°РІС‚Рѕ С‚Р° РѕС„РѕСЂРјР»РµРЅРЅСЏ РІ РѕРґРЅРѕРјСѓ СЃС†РµРЅР°СЂС–С—</h2>
+              <span className="topbar-kicker">Пошук авто</span>
+              <h2>Підбір авто та оформлення в одному сценарії</h2>
               <p>
-                РЎРїРѕС‡Р°С‚РєСѓ Р·Р°РґР°Р№С‚Рµ РїРµСЂС–РѕРґ, РїРѕС‚С–Рј РІС–РґС„С–Р»СЊС‚СЂСѓР№С‚Рµ РєР°С‚Р°Р»РѕРі, РѕР±РµСЂС–С‚СЊ РєРѕРЅРєСЂРµС‚РЅРёР№ РµРєР·РµРјРїР»СЏСЂ Р°РІС‚Рѕ
-                С– Р·Р°РІРµСЂС€С–С‚СЊ РѕС„РѕСЂРјР»РµРЅРЅСЏ Р· РѕРїР»Р°С‚РѕСЋ РєР°СЂС‚РєРѕСЋ РІ Р±Р»РѕС†С– РїСЂР°РІРѕСЂСѓС‡.
+                Спочатку задайте період, потім відфільтруйте каталог, оберіть конкретний екземпляр авто
+                і завершіть оформлення з оплатою карткою в блоці праворуч.
               </p>
             </div>
 
             <div className="prokat-hero-side">
               <div className="prokat-hero-stats">
                 <div>
-                  <span>Р—РЅР°Р№РґРµРЅРѕ</span>
+                  <span>Знайдено</span>
                   <strong>{filteredCards.length}</strong>
                 </div>
                 <div>
-                  <span>Р”РѕСЃС‚СѓРїРЅРѕ</span>
+                  <span>Доступно</span>
                   <strong>{availableFilteredCount}</strong>
                 </div>
               </div>
@@ -1274,10 +1274,10 @@ export function ProkatSearchPage() {
                   className="btn primary prokat-hero-filter-btn"
                   onClick={() => setIsMobileFiltersOpen(true)}
                 >
-                  Р’С–РґРєСЂРёС‚Рё С„С–Р»СЊС‚СЂРё
+                  Відкрити фільтри
                 </button>
                 <button type="button" className="btn ghost" onClick={() => navigate('/prokat/bookings')}>
-                  РњРѕС— Р±СЂРѕРЅСЋРІР°РЅРЅСЏ С‚Р° РѕСЂРµРЅРґРё
+                  Мої бронювання та оренди
                 </button>
               </div>
             </div>
@@ -1287,7 +1287,7 @@ export function ProkatSearchPage() {
             <ActiveFilterChips items={summaryChips} className="prokat-summary-chips" />
             {activeFilterChips.length > 0 ? (
               <div className="prokat-active-filter-strip">
-                <span>РђРєС‚РёРІРЅС– С„С–Р»СЊС‚СЂРё</span>
+                <span>Активні фільтри</span>
                 <ActiveFilterChips items={activeFilterChips} className="prokat-active-filter-chips" />
               </div>
             ) : null}
@@ -1301,16 +1301,16 @@ export function ProkatSearchPage() {
             {filteredCards.length === 0 ? (
               <EmptyState
                 icon="AUTO"
-                title="РќРµРјР°С” Р°РІС‚Рѕ РїС–Рґ РїРѕС‚РѕС‡РЅРёР№ Р·Р°РїРёС‚."
-                description="Р—РјС–РЅС–С‚СЊ РїРµСЂС–РѕРґ Р°Р±Рѕ СЃРєРёРЅСЊС‚Рµ С„С–Р»СЊС‚СЂРё, С‰РѕР± РїРѕРІРµСЂРЅСѓС‚РёСЃСЊ РґРѕ РїРѕРІРЅРѕРіРѕ РєР°С‚Р°Р»РѕРіСѓ Р№ Р·РЅРѕРІСѓ РїРѕР±Р°С‡РёС‚Рё РґРѕСЃС‚СѓРїРЅС– РјРѕРґРµР»С–."
+                title="Немає авто під поточний запит."
+                description="Змініть період або скиньте фільтри, щоб повернутись до повного каталогу й знову побачити доступні моделі."
                 actions={(
                   <>
                     <button type="button" className="btn ghost" onClick={resetFilters}>
-                      РЎРєРёРЅСѓС‚Рё С„С–Р»СЊС‚СЂРё
+                      Скинути фільтри
                     </button>
                     {selectedVehicle ? (
                       <button type="button" className="btn primary" onClick={revealSelectedVehicle}>
-                        РџРѕРєР°Р·Р°С‚Рё РѕР±СЂР°РЅРµ Р°РІС‚Рѕ
+                        Показати обране авто
                       </button>
                     ) : null}
                   </>
@@ -1335,13 +1335,13 @@ export function ProkatSearchPage() {
                   const fuelTypeLabel = formatFuelTypeLabel(vehicle.fuelTypeCode);
                   const transmissionTypeLabel = formatTransmissionTypeLabel(vehicle.transmissionTypeCode);
                   const cardSummary = card.vehicleCount === 1
-                    ? `${vehicle.licensePlate} вЂў ${fuelTypeLabel} вЂў ${transmissionTypeLabel}`
-                    : `${card.vehicleCount} Р°РІС‚Рѕ вЂў РґРѕСЃС‚СѓРїРЅРѕ ${card.availableVehicleCount} вЂў ${fuelTypeLabel} вЂў ${transmissionTypeLabel}`;
+                    ? `${vehicle.licensePlate} • ${fuelTypeLabel} • ${transmissionTypeLabel}`
+                    : `${card.vehicleCount} авто • доступно ${card.availableVehicleCount} • ${fuelTypeLabel} • ${transmissionTypeLabel}`;
                   const cardNote = card.vehicleCount === 1
                     ? availabilityByVehicleId.get(vehicle.id)?.note
                     : isAvailable
-                      ? `Р”РѕСЃС‚СѓРїРЅРѕ ${card.availableVehicleCount} Р· ${card.vehicleCount} Р°РІС‚Рѕ С†С–С”С— РјРѕРґРµР»С– РЅР° РІРёР±СЂР°РЅРёР№ РїРµСЂС–РѕРґ.`
-                      : `РЈСЃС– ${card.vehicleCount} Р°РІС‚Рѕ С†С–С”С— РјРѕРґРµР»С– РЅРµРґРѕСЃС‚СѓРїРЅС– РЅР° РІРёР±СЂР°РЅРёР№ РїРµСЂС–РѕРґ.`;
+                      ? `Доступно ${card.availableVehicleCount} з ${card.vehicleCount} авто цієї моделі на вибраний період.`
+                      : `Усі ${card.vehicleCount} авто цієї моделі недоступні на вибраний період.`;
 
                   return (
                     <article
@@ -1374,7 +1374,7 @@ export function ProkatSearchPage() {
                           onError={() => markImageFailed(vehicle.id)}
                         />
                       ) : (
-                        <div className="prokat-card-no-photo">Р¤РѕС‚Рѕ РЅРµРґРѕСЃС‚СѓРїРЅРµ</div>
+                        <div className="prokat-card-no-photo">Фото недоступне</div>
                       )}
 
                       <div className="prokat-card-body">
@@ -1385,12 +1385,12 @@ export function ProkatSearchPage() {
                             <p>{cardSummary}</p>
                           </div>
                           <span className={`status-pill ${isAvailable ? 'ok' : 'bad'}`}>
-                            {isAvailable ? 'Р”РѕСЃС‚СѓРїРЅРµ' : 'РќРµРґРѕСЃС‚СѓРїРЅРµ'}
+                            {isAvailable ? 'Доступне' : 'Недоступне'}
                           </span>
                         </div>
 
                         <div className="inline-form prokat-card-meta">
-                          <span>{vehicle.hasAirConditioning ? 'A/C' : 'Р‘РµР· A/C'}</span>
+                          <span>{vehicle.hasAirConditioning ? 'A/C' : 'Без A/C'}</span>
                           <span>{formatDoors(vehicle.doorsCount)}</span>
                           <span>{formatVehicleCargoCapacity(vehicle.cargoCapacityValue, vehicle.cargoCapacityUnit)}</span>
                           <span>{formatVehicleConsumption(vehicle.consumptionValue, vehicle.consumptionUnit)}</span>
@@ -1402,11 +1402,11 @@ export function ProkatSearchPage() {
 
                         <div className="prokat-card-price">
                           <div>
-                            <span>Р—Р° РґРѕР±Сѓ</span>
+                            <span>За добу</span>
                             <strong>{priceDisplay}</strong>
                           </div>
                           <div>
-                            <span>Р—Р° РІРёР±СЂР°РЅРёР№ РїРµСЂС–РѕРґ</span>
+                            <span>За вибраний період</span>
                             <strong>{amountDisplay}</strong>
                           </div>
                         </div>
@@ -1422,10 +1422,10 @@ export function ProkatSearchPage() {
                             }}
                           >
                             {isSelected
-                              ? 'РћР±СЂР°РЅРѕ РґР»СЏ РѕС„РѕСЂРјР»РµРЅРЅСЏ'
+                              ? 'Обрано для оформлення'
                               : card.vehicleCount > 1
-                                ? 'Р’РёР±СЂР°С‚Рё РІР°СЂС–Р°РЅС‚'
-                                : 'РџРµСЂРµР№С‚Рё РґРѕ РѕС„РѕСЂРјР»РµРЅРЅСЏ'}
+                                ? 'Вибрати варіант'
+                                : 'Перейти до оформлення'}
                           </button>
                         </div>
                       </div>
@@ -1457,27 +1457,27 @@ export function ProkatSearchPage() {
 
         <aside className="prokat-summary-panel">
           {createdRental ? (
-            <FeedbackBanner tone="success" title="РћСЂРµРЅРґСѓ РѕС„РѕСЂРјР»РµРЅРѕ" className="prokat-success-card">
+            <FeedbackBanner tone="success" title="Оренду оформлено" className="prokat-success-card">
               <div className="prokat-success-grid">
-                <span>Р”РѕРіРѕРІС–СЂ</span>
+                <span>Договір</span>
                 <strong>{createdRental.contractNumber}</strong>
-                <span>РЎС‚Р°С‚СѓСЃ</span>
+                <span>Статус</span>
                 <strong>{rentalStatusLabel(createdRental.statusId)}</strong>
-                <span>РЎРїР»Р°С‡РµРЅРѕ</span>
+                <span>Сплачено</span>
                 <strong>{formatCurrency(createdRental.paidAmount)}</strong>
-                <span>Р—Р°Р»РёС€РѕРє</span>
+                <span>Залишок</span>
                 <strong>{formatCurrency(createdRental.balance)}</strong>
               </div>
               <p className="muted">
-                РџР»Р°С‚С–Р¶ РєР°СЂС‚РєРѕСЋ Р·Р°С„С–РєСЃРѕРІР°РЅРѕ СЂР°Р·РѕРј С–Р· РґРѕРіРѕРІРѕСЂРѕРј. РџРµСЂРµРІС–СЂРёС‚Рё СЃС‚Р°С‚СѓСЃ, С–СЃС‚РѕСЂС–СЋ Р°Р±Рѕ РїРѕРІС‚РѕСЂРёС‚Рё
-                РѕС„РѕСЂРјР»РµРЅРЅСЏ РјРѕР¶РЅР° Сѓ РІРєР»Р°РґС†С– Р· РІР°С€РёРјРё РѕСЂРµРЅРґР°РјРё.
+                Платіж карткою зафіксовано разом із договором. Перевірити статус, історію або повторити
+                оформлення можна у вкладці з вашими орендами.
               </p>
               <div className="prokat-success-actions">
                 <button type="button" className="btn primary" onClick={() => navigate('/prokat/bookings')}>
-                  РџРµСЂРµР№С‚Рё РґРѕ РјРѕС—С… РѕСЂРµРЅРґ
+                  Перейти до моїх оренд
                 </button>
                 <button type="button" className="btn ghost" onClick={clearFeedback}>
-                  РћС„РѕСЂРјРёС‚Рё С‰Рµ
+                  Оформити ще
                 </button>
               </div>
             </FeedbackBanner>
@@ -1485,31 +1485,31 @@ export function ProkatSearchPage() {
 
           <section id="client-review-section" className="status-panel prokat-review-card">
             <div className="prokat-review-heading">
-              <span>РљСЂРѕРє 4</span>
-              <strong>Р’РёР±С–СЂ РІР°СЂС–Р°РЅС‚Р° С‚Р° РѕС„РѕСЂРјР»РµРЅРЅСЏ</strong>
+              <span>Крок 4</span>
+              <strong>Вибір варіанта та оформлення</strong>
             </div>
             {selectedVehicle ? (
               <div className="prokat-review-content">
                 <div className="prokat-review-vehicle">
                   <div>
                     <h3>{selectedVehicle.makeName} {selectedVehicle.modelName}</h3>
-                    <p>{selectedVehicle.licensePlate} вЂў {classifyVehicleBySpec(selectedVehicle.makeName, selectedVehicle.modelName, selectedVehicle.dailyRate)}</p>
+                    <p>{selectedVehicle.licensePlate} • {classifyVehicleBySpec(selectedVehicle.makeName, selectedVehicle.modelName, selectedVehicle.dailyRate)}</p>
                   </div>
                   <span className={`status-pill ${selectedVehicleAvailability?.state === 'available' ? 'ok' : 'bad'}`}>
-                    {selectedVehicleAvailability?.state === 'available' ? 'Р“РѕС‚РѕРІРµ РґРѕ РѕС„РѕСЂРјР»РµРЅРЅСЏ' : 'РџРѕС‚СЂРµР±СѓС” Р·РјС–РЅРё'}
+                    {selectedVehicleAvailability?.state === 'available' ? 'Готове до оформлення' : 'Потребує зміни'}
                   </span>
                 </div>
 
                 {!selectedVehicleInFilteredList ? (
                   <div className="prokat-selection-alert">
-                    <strong>РћР±СЂР°РЅРµ Р°РІС‚Рѕ РЅРµ РІС…РѕРґРёС‚СЊ Сѓ РїРѕС‚РѕС‡РЅРёР№ СЃРїРёСЃРѕРє.</strong>
-                    <p>Р’Рё РІСЃРµ С‰Рµ Р±Р°С‡РёС‚Рµ Р№РѕРіРѕ РІ Р±Р»РѕС†С– РїРµСЂРµРІС–СЂРєРё, Р°Р»Рµ РІ РєР°С‚Р°Р»РѕР·С– РІРѕРЅРѕ РїСЂРёС…РѕРІР°РЅРµ РїРѕС‚РѕС‡РЅРёРјРё С„С–Р»СЊС‚СЂР°РјРё.</p>
+                    <strong>Обране авто не входить у поточний список.</strong>
+                    <p>Ви все ще бачите його в блоці перевірки, але в каталозі воно приховане поточними фільтрами.</p>
                     <div className="row-actions">
                       <button type="button" className="btn primary" onClick={revealSelectedVehicle}>
-                        РџРѕРєР°Р·Р°С‚Рё РѕР±СЂР°РЅРµ
+                        Показати обране
                       </button>
                       <button type="button" className="btn ghost" onClick={resetFilters}>
-                        РЎРєРёРЅСѓС‚Рё С„С–Р»СЊС‚СЂРё
+                        Скинути фільтри
                       </button>
                     </div>
                   </div>
@@ -1518,11 +1518,11 @@ export function ProkatSearchPage() {
                 <div className="prokat-variant-picker">
                   <div className="prokat-variant-picker-head">
                     <div>
-                      <strong>{selectedVariants.length > 1 ? 'РћР±РµСЂС–С‚СЊ РµРєР·РµРјРїР»СЏСЂ Р°РІС‚РѕРїР°СЂРєСѓ' : 'Р•РєР·РµРјРїР»СЏСЂ Р°РІС‚РѕРїР°СЂРєСѓ'}</strong>
+                      <strong>{selectedVariants.length > 1 ? 'Оберіть екземпляр автопарку' : 'Екземпляр автопарку'}</strong>
                       <span>
                         {selectedCard?.vehicleCount === 1
-                          ? 'Р”Р»СЏ С†С–С”С— РјРѕРґРµР»С– РґРѕСЃС‚СѓРїРЅРёР№ РѕРґРёРЅ РµРєР·РµРјРїР»СЏСЂ.'
-                          : `${selectedVariants.length} РІР°СЂС–Р°РЅС‚С–РІ РґР»СЏ С†С–С”С— РјРѕРґРµР»С–.`}
+                          ? 'Для цієї моделі доступний один екземпляр.'
+                          : `${selectedVariants.length} варіантів для цієї моделі.`}
                       </span>
                     </div>
                   </div>
@@ -1545,14 +1545,14 @@ export function ProkatSearchPage() {
                             <div>
                               <strong>{vehicle.licensePlate}</strong>
                               <span>
-                                {vehicle.mileage.toLocaleString('uk-UA')} РєРј вЂў {formatCurrency(vehicle.dailyRate)} / РґРѕР±Р°
+                                {vehicle.mileage.toLocaleString('uk-UA')} км • {formatCurrency(vehicle.dailyRate)} / доба
                               </span>
                             </div>
                             <span className={`status-pill ${isAvailable ? 'ok' : 'bad'}`}>
-                              {isAvailable ? 'Р”РѕСЃС‚СѓРїРЅРёР№' : 'Р—Р°Р№РЅСЏС‚РёР№'}
+                              {isAvailable ? 'Доступний' : 'Зайнятий'}
                             </span>
                           </div>
-                          <small>{availability?.note ?? 'РЎС‚Р°С‚СѓСЃ СѓС‚РѕС‡РЅСЋС”С‚СЊСЃСЏ.'}</small>
+                          <small>{availability?.note ?? 'Статус уточнюється.'}</small>
                         </button>
                       );
                     })}
@@ -1561,67 +1561,67 @@ export function ProkatSearchPage() {
 
                 {!myClient?.isComplete ? (
                   <div className="prokat-selection-alert">
-                    <strong>РџСЂРѕС„С–Р»СЊ РєР»С–С”РЅС‚Р° С‰Рµ РЅРµ Р·Р°РІРµСЂС€РµРЅРёР№.</strong>
-                    <p>Р—Р°РїРѕРІРЅС–С‚СЊ СЂРµР°Р»СЊРЅС– РґРѕРєСѓРјРµРЅС‚Рё С‚Р° РєРѕРЅС‚Р°РєС‚Рё, РїС–СЃР»СЏ С‡РѕРіРѕ РїРѕРІРµСЂРЅС–С‚СЊСЃСЏ РґРѕ РѕС„РѕСЂРјР»РµРЅРЅСЏ.</p>
+                    <strong>Профіль клієнта ще не завершений.</strong>
+                    <p>Заповніть реальні документи та контакти, після чого поверніться до оформлення.</p>
                     {profileCompletionMessage ? <p>{profileCompletionMessage}</p> : null}
                     <div className="row-actions">
                       <button type="button" className="btn primary" onClick={() => navigate('/prokat/profile')}>
-                        РџРµСЂРµР№С‚Рё РґРѕ РїСЂРѕС„С–Р»СЋ
+                        Перейти до профілю
                       </button>
                     </div>
                   </div>
                 ) : null}
 
                 <div className="kv-grid prokat-review-grid">
-                  <strong>РњРѕРґРµР»СЊ</strong>
+                  <strong>Модель</strong>
                   <span>{selectedVehicle.makeName} {selectedVehicle.modelName}</span>
-                  <strong>Р’Р°СЂС–Р°РЅС‚</strong>
+                  <strong>Варіант</strong>
                   <span>{selectedVehicle.licensePlate}</span>
-                  <strong>РџРµСЂС–РѕРґ</strong>
+                  <strong>Період</strong>
                   <span>{periodLabel}</span>
-                  <strong>РўСЂРёРІР°Р»С–СЃС‚СЊ</strong>
+                  <strong>Тривалість</strong>
                   <span>{durationLabel}</span>
-                  <strong>Р”РѕР±РѕРІР° СЃС‚Р°РІРєР°</strong>
+                  <strong>Добова ставка</strong>
                   <span>{formatCurrency(selectedVehicle.dailyRate)}</span>
-                  <strong>РћСЂС–С”РЅС‚РѕРІРЅРѕ РґРѕ СЃРїР»Р°С‚Рё</strong>
+                  <strong>Орієнтовно до сплати</strong>
                   <span>{formatCurrency(selectedVehicleAmount)}</span>
-                  <strong>РћСЂРµРЅРґР°СЂ</strong>
-                  <span>{myClient?.fullName ?? 'РџСЂРѕС„С–Р»СЊ РЅРµ Р·РЅР°Р№РґРµРЅРѕ'}</span>
-                  <strong>РљРѕРЅС‚Р°РєС‚</strong>
-                  <span>{myClient?.phone || 'РўРµР»РµС„РѕРЅ РЅРµ РІРєР°Р·Р°РЅРѕ'}</span>
+                  <strong>Орендар</strong>
+                  <span>{myClient?.fullName ?? 'Профіль не знайдено'}</span>
+                  <strong>Контакт</strong>
+                  <span>{myClient?.phone || 'Телефон не вказано'}</span>
                 </div>
 
                 <div className="prokat-filter-note">
-                  <strong>Р›РѕРєР°С†С–С—</strong>
-                  <span>{pickupLocation} в†’ {returnLocation}</span>
+                  <strong>Локації</strong>
+                  <span>{pickupLocation} → {returnLocation}</span>
                 </div>
 
                 <p className={`prokat-card-note ${selectedVehicleAvailability?.state === 'available' ? 'ok' : 'bad'}`}>
-                  {selectedVehicleAvailability?.note ?? 'РћР±РµСЂС–С‚СЊ Р°РІС‚Рѕ РґР»СЏ РѕС„РѕСЂРјР»РµРЅРЅСЏ.'}
+                  {selectedVehicleAvailability?.note ?? 'Оберіть авто для оформлення.'}
                 </p>
 
                 <div className="prokat-payment-card">
                   <div className="prokat-payment-card-head">
                     <div>
-                      <strong>РћРїР»Р°С‚Р° РєР°СЂС‚РєРѕСЋ</strong>
-                      <span>РЈ СЃРёСЃС‚РµРјСѓ РїРѕС‚СЂР°РїР»СЏС” Р»РёС€Рµ РјР°СЃРєРѕРІР°РЅРёР№ РЅРѕРјРµСЂ РєР°СЂС‚РєРё С‚Р° С–РјвЂ™СЏ РІР»Р°СЃРЅРёРєР°.</span>
+                      <strong>Оплата карткою</strong>
+                      <span>У систему потрапляє лише маскований номер картки та ім’я власника.</span>
                     </div>
                   </div>
 
                   <div className="prokat-payment-grid">
                     <label className="prokat-payment-field prokat-payment-field-wide">
-                      <span>Р’Р»Р°СЃРЅРёРє РєР°СЂС‚РєРё</span>
+                      <span>Власник картки</span>
                       <input
                         value={cardholderName}
                         onChange={(event) => handleCardholderNameChange(event.target.value)}
                         maxLength={CARDHOLDER_NAME_MAX_LENGTH}
                         autoComplete="cc-name"
-                        placeholder="Р†Рј'СЏ С‚Р° РїСЂС–Р·РІРёС‰Рµ"
+                        placeholder="Ім'я та прізвище"
                       />
                     </label>
 
                     <label className="prokat-payment-field prokat-payment-field-wide">
-                      <span>РќРѕРјРµСЂ РєР°СЂС‚РєРё</span>
+                      <span>Номер картки</span>
                       <input
                         value={cardNumber}
                         onChange={(event) => handleCardNumberChange(event.target.value)}
@@ -1634,7 +1634,7 @@ export function ProkatSearchPage() {
                     </label>
 
                     <label className="prokat-payment-field">
-                      <span>РўРµСЂРјС–РЅ РґС–С— (MM/YY)</span>
+                      <span>Термін дії (MM/YY)</span>
                       <input
                         value={cardExpiry}
                         onChange={(event) => handleCardExpiryChange(event.target.value)}
@@ -1662,8 +1662,8 @@ export function ProkatSearchPage() {
                 </div>
 
                 <div className="prokat-summary-note">
-                  РџС–СЃР»СЏ РїС–РґС‚РІРµСЂРґР¶РµРЅРЅСЏ СЃРёСЃС‚РµРјР° СЃС‚РІРѕСЂРёС‚СЊ РѕСЂРµРЅРґСѓ, РґРѕРґР°СЃС‚СЊ РїРѕС‡Р°С‚РєРѕРІРёР№ РїР»Р°С‚С–Р¶ РєР°СЂС‚РєРѕСЋ
-                  С– Р·Р±РµСЂРµР¶Рµ РґРѕРіРѕРІС–СЂ Сѓ РІР°С€РёС… Р±СЂРѕРЅСЋРІР°РЅРЅСЏС… С‚Р° РѕСЂРµРЅРґР°С….
+                  Після підтвердження система створить оренду, додасть початковий платіж карткою
+                  і збереже договір у ваших бронюваннях та орендах.
                 </div>
 
                 {checkoutValidationMessage ? (
@@ -1679,17 +1679,17 @@ export function ProkatSearchPage() {
                   {submitting ? (
                     <>
                       <InlineSpinner />
-                      {' '}РћС„РѕСЂРјР»РµРЅРЅСЏ...
+                      {' '}Оформлення...
                     </>
-                  ) : 'РћРїР»Р°С‚РёС‚Рё С‚Р° РѕС„РѕСЂРјРёС‚Рё'}
+                  ) : 'Оплатити та оформити'}
                 </button>
               </div>
             ) : (
               <EmptyState
                 icon="STEP"
                 className="prokat-review-empty"
-                title="РџРѕС‡РЅС–С‚СЊ Р· РІРёР±РѕСЂСѓ Р°РІС‚Рѕ."
-                description="Р’РєР°Р¶С–С‚СЊ РїРµСЂС–РѕРґ, Р·РЅР°Р№РґС–С‚СЊ РґРѕСЃС‚СѓРїРЅСѓ РјРѕРґРµР»СЊ Сѓ РєР°С‚Р°Р»РѕР·С– С‚Р° РѕР±РµСЂС–С‚СЊ РєРѕРЅРєСЂРµС‚РЅРёР№ РµРєР·РµРјРїР»СЏСЂ РґР»СЏ РѕС„РѕСЂРјР»РµРЅРЅСЏ."
+                title="Почніть з вибору авто."
+                description="Вкажіть період, знайдіть доступну модель у каталозі та оберіть конкретний екземпляр для оформлення."
               />
             )}
           </section>
@@ -1698,43 +1698,43 @@ export function ProkatSearchPage() {
 
       <ConfirmDialog
         open={cardWarningOpen}
-        title="Р™РјРѕРІС–СЂРЅРѕ, С†Рµ РЅРµ СЃРїСЂР°РІР¶РЅСЏ РєР°СЂС‚РєР°"
+        title="Ймовірно, це не справжня картка"
         description={(
           <p>
-            РќРѕРјРµСЂ РєР°СЂС‚РєРё РЅРµ РїСЂРѕР№С€РѕРІ Р±Р°Р·РѕРІСѓ РїРµСЂРµРІС–СЂРєСѓ. РЇРєС‰Рѕ С†Рµ С‚РµСЃС‚РѕРІР° Р°Р±Рѕ РЅРµСЃС‚Р°РЅРґР°СЂС‚РЅР° РєР°СЂС‚РєР°, РІРё РІСЃРµ РѕРґРЅРѕ РјРѕР¶РµС‚Рµ РїСЂРѕРґРѕРІР¶РёС‚Рё РѕС„РѕСЂРјР»РµРЅРЅСЏ.
+            Номер картки не пройшов базову перевірку. Якщо це тестова або нестандартна картка, ви все одно можете продовжити оформлення.
           </p>
         )}
-        confirmLabel="РџСЂРѕРґРѕРІР¶РёС‚Рё"
-        cancelLabel="Р—РјС–РЅРёС‚Рё РЅРѕРјРµСЂ"
+        confirmLabel="Продовжити"
+        cancelLabel="Змінити номер"
         onConfirm={confirmSuspiciousCardCheckout}
         onCancel={() => setCardWarningOpen(false)}
       />
 
       <ConfirmDialog
         open={confirmOpen}
-        title="РџС–РґС‚РІРµСЂРґРёС‚Рё РѕРїР»Р°С‚Сѓ С‚Р° РѕС„РѕСЂРјР»РµРЅРЅСЏ"
+        title="Підтвердити оплату та оформлення"
         description={selectedVehicle ? (
           <>
             <p>
-              РњРё СЃС‚РІРѕСЂРёРјРѕ РѕСЂРµРЅРґСѓ Р· РїРѕС‡Р°С‚РєРѕРІРёРј РїР»Р°С‚РµР¶РµРј РєР°СЂС‚РєРѕСЋ. Р¤С–РЅР°Р»СЊРЅР° РґРѕСЃС‚СѓРїРЅС–СЃС‚СЊ Р°РІС‚Рѕ С‰Рµ СЂР°Р· РїРµСЂРµРІС–СЂРёС‚СЊСЃСЏ
-              РїС–Рґ С‡Р°СЃ Р·Р±РµСЂРµР¶РµРЅРЅСЏ.
+              Ми створимо оренду з початковим платежем карткою. Фінальна доступність авто ще раз перевіриться
+              під час збереження.
             </p>
             <div className="kv-grid prokat-confirm-grid">
-              <strong>РђРІС‚Рѕ</strong>
+              <strong>Авто</strong>
               <span>{selectedVehicle.makeName} {selectedVehicle.modelName}</span>
-              <strong>Р’Р°СЂС–Р°РЅС‚</strong>
+              <strong>Варіант</strong>
               <span>{selectedVehicle.licensePlate}</span>
-              <strong>РџРµСЂС–РѕРґ</strong>
+              <strong>Період</strong>
               <span>{periodLabel}</span>
-              <strong>Р”Рѕ СЃРїР»Р°С‚Рё</strong>
+              <strong>До сплати</strong>
               <span>{formatCurrency(selectedVehicleAmount)}</span>
-              <strong>РћРїР»Р°С‚Р°</strong>
+              <strong>Оплата</strong>
               <span>{buildMaskedCardPaymentNote(cardholderName, cardNumber)}</span>
             </div>
           </>
         ) : null}
-        confirmLabel="РћРїР»Р°С‚РёС‚Рё С‚Р° РѕС„РѕСЂРјРёС‚Рё"
-        cancelLabel="РџРѕРІРµСЂРЅСѓС‚РёСЃСЏ"
+        confirmLabel="Оплатити та оформити"
+        cancelLabel="Повернутися"
         onConfirm={() => void confirmCheckout()}
         onCancel={() => setConfirmOpen(false)}
       />
