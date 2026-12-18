@@ -12,6 +12,18 @@
 - `CarRental.WebApi` — ASP.NET Core 8 Web API з JWT-автентифікацією, EF Core migrations і Swagger у `Development`.
 - `CarRental.WebApp` — React 19 + TypeScript + Vite 7 frontend для клієнтського self-service і staff/admin web-режиму.
 
+## Screenshots
+
+<sub>React 19 WebApp previews rendered with demo data.</sub>
+
+| Self-service каталог авто | Оренди (Staff Dashboard) |
+|---|---|
+| ![Self-service catalog](docs/screenshots/prokat-catalog.png) | ![Rentals dashboard](docs/screenshots/rentals-admin.png) |
+
+| Автопарк | Звіти та аналітика |
+|---|---|
+| ![Fleet management](docs/screenshots/fleet-admin.png) | ![Reports and analytics](docs/screenshots/reports-admin.png) |
+
 Фактична архітектура:
 
 - усі застосунки працюють поверх однієї PostgreSQL бази;
