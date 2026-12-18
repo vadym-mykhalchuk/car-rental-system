@@ -456,6 +456,7 @@ public sealed class PostgresMigrationIntegrationTests
     }
 
     private static Vehicle CreateVehicle(
+        RentalDbContext dbContext,
         string make,
         string model,
         string licensePlate,

@@ -27,9 +27,9 @@ internal static class TestLookupSeed
         if (!dbContext.VehicleStatuses.Any())
         {
             dbContext.VehicleStatuses.AddRange(
-                new VehicleStatusLookup { Code = "READY", DisplayName = "Ready", CreatedAtUtc = now, UpdatedAtUtc = now },
-                new VehicleStatusLookup { Code = "INACTIVE", DisplayName = "Inactive", CreatedAtUtc = now, UpdatedAtUtc = now },
-                new VehicleStatusLookup { Code = "MAINTENANCE", DisplayName = "Maintenance", CreatedAtUtc = now, UpdatedAtUtc = now });
+                new VehicleStatusLookup { Code = "READY", DisplayName = "Ready" },
+                new VehicleStatusLookup { Code = "INACTIVE", DisplayName = "Inactive" },
+                new VehicleStatusLookup { Code = "MAINTENANCE", DisplayName = "Maintenance" });
         }
 
         dbContext.SaveChanges();
