@@ -8,6 +8,7 @@ using CarRental.WebApi.Services.Rentals;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 using ApiCancelRentalRequest = CarRental.WebApi.Contracts.CancelRentalRequest;
 
