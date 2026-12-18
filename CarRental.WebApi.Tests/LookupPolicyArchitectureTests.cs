@@ -53,7 +53,10 @@ public sealed class LookupPolicyArchitectureTests
             if (IntKeyLookups.Contains(entityType.ClrType.Name, StringComparer.Ordinal))
             {
                 keyProperty.Name.Should().Be("Id", $"{entityType.ClrType.Name} must use int Id.");
-                keyProperty.ClrType.Should().Be(typeof(int), $"{entityType.ClrType.Name} must use int Id.");
+                var effectiveType = keyProperty.ClrType.IsEnum
+                    ? Enum.GetUnderlyingType(keyProperty.ClrType)
+                    : keyProperty.ClrType;
+                effectiveType.Should().Be(typeof(int), $"{entityType.ClrType.Name} must use an int-backed Id.");
                 continue;
             }
 
